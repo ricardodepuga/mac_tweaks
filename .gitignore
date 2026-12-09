@@ -1,0 +1,36 @@
+# Swift Package Manager & build outputs
+.build/
+.swiftpm/
+build/
+*.dmg
+*.pkg
+*.app/
+*.appex/
+
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+*.xcscmblueprint
+*.xccheckout
+
+# Code signing, certificates & environment secrets
+*.p12
+*.cer
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+
+# macOS & editor clutter
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.vscode/
+.idea/
+*.swp
+*~

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>local.mactweaks.MacTweaks.FinderExtension</string>
+    <key>CFBundleName</key>
+    <string>MacTweaksFinder</string>
+    <key>CFBundleDisplayName</key>
+    <string>MacTweaks New File &amp; Folder</string>
+    <key>CFBundleExecutable</key>
+    <string>MacTweaksFinder</string>
+    <key>CFBundlePackageType</key>
+    <string>XPC!</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>NSExtension</key>
+    <dict>
+        <key>NSExtensionPointIdentifier</key>
+        <string>com.apple.FinderSync</string>
+        <key>NSExtensionPrincipalClass</key>
+        <string>MacTweaksFinder.FinderMenu</string>
+        <key>NSExtensionAttributes</key>
+        <dict/>
+    </dict>
+</dict>
+</plist>
