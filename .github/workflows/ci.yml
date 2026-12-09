@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    name: Test & Build (macOS)
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate plists and shell scripts
+        run: |
+          plutil -lint Resources/Info.plist
+          plutil -lint Extensions/FinderExtension/Info.plist
+          plutil -lint Extensions/FinderExtension/FinderExtension.entitlements
+          bash -n scripts/build-app.sh
+          bash -n scripts/build-dmg.sh
+          bash -n scripts/test.sh
+
+      - name: Run unit tests
+        run: ./scripts/test.sh
+
+      - name: Build app bundle and Finder extension
+        run: ./scripts/build-app.sh

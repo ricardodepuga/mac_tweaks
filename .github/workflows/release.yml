@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish macOS Release
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag and version
+        id: meta
+        run: |
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Set bundle version from tag
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${{ steps.meta.outputs.version }}" Resources/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${{ steps.meta.outputs.version }}" Extensions/FinderExtension/Info.plist
+
+      - name: Run unit tests
+        run: ./scripts/test.sh
+
+      - name: Build MacTweaks.app and DMG installer
+        run: ./scripts/build-dmg.sh
+
+      - name: Prepare release assets
+        run: |
+          DMG_NAME="MacTweaks-${{ steps.meta.outputs.tag }}.dmg"
+          cp build/MacTweaks.dmg "build/$DMG_NAME"
+          (cd build && shasum -a 256 "$DMG_NAME" > "$DMG_NAME.sha256")
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          DMG="build/MacTweaks-$TAG.dmg"
+          SHA="$DMG.sha256"
+
+          NOTES=$(cat <<'EOF'
+          ### Installation
+          1. Download and open the `.dmg` file below, then drag **MacTweaks.app** into **Applications**.
+          2. Because this release is not notarized by Apple, run this once in Terminal to clear macOS quarantine for both the app and its Finder extension:
+             ```bash
+             xattr -dr com.apple.quarantine /Applications/MacTweaks.app && open /Applications/MacTweaks.app
+             ```
+          EOF
+          )
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$DMG" "$SHA" --clobber
+          else
+            gh release create "$TAG" "$DMG" "$SHA" \
+              --title "MacTweaks $TAG" \
+              --notes "$NOTES" \
+              --generate-notes
+          fi
