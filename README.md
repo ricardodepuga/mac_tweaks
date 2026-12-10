@@ -111,11 +111,7 @@ swift scripts/make-icon.swift
 
 ### CI & Releases (GitHub Actions)
 - **CI** (`.github/workflows/ci.yml`): runs plist/script checks, unit tests (`./scripts/test.sh`), and a release app build on every push or pull request to `main`.
-- **Release** (`.github/workflows/release.yml`): triggered automatically when pushing a version tag (`v*`), or manually via *Run workflow*. It runs tests, builds `MacTweaks-<tag>.dmg` with a `.sha256` checksum, and publishes a GitHub Release:
-  ```bash
-  git tag v1.0.0
-  git push origin v1.0.0
-  ```
+- **Release** (`.github/workflows/release.yml`): runs automatically on every push/merge to `main` (and can also be triggered manually via *Run workflow* with an optional version tag like `v1.1.0`). It auto-increments the patch version (`v1.0.0`, `v1.0.1`, …), runs unit tests, builds `MacTweaks-<tag>.dmg` with a `.sha256` checksum, and publishes a GitHub Release.
 
 ---
 
